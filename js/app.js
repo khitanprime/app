@@ -219,23 +219,31 @@ function hit() { // hitung total/sisa instan di browser (server tetap menghitung
   const dp = lunas ? tot : Math.min(Number($('fDp').value) || 0, tot);
   $('fTot').value = 'Total ' + rp(tot) + ' · Sisa ' + rp(tot - dp);
 }
+function tabJadwal(on) { JDW.on = !!on; nav('booking'); renderB(); }
+function tandaiTab_() { // tab aktif + jumlah booking tanpa jadwal
+  const n = S.bk.filter(b => b.Status === 'Belum Diproses' && tanpaJ_(b)).length;
+  document.querySelectorAll('.tab-jdw').forEach(x => { x.classList.toggle('on', JDW.on && !!x.closest('#tabsBk1')); const c = x.querySelector('.nbadge'); if (c) { c.textContent = n; c.classList.toggle('hide', !n); } });
+  document.querySelectorAll('#tabsBk1 .tab-blm').forEach(x => x.classList.toggle('on', !JDW.on));
+}
+function toggleTanpa() { const on = $('fTanpa').checked; $('fTgl').disabled = on; $('fJam').disabled = on; if (on) { $('fTgl').value = ''; $('fJam').value = ''; } }
 function simpanBooking() {
   const d = { cabang: S.cab, tanggal: $('fTgl').value, jam: $('fJam').value, namaAnak: $('fAnak').value, usia: $('fUsia').value, namaOrtu: $('fOrtu').value,
-    noHp: $('fHp').value, alamat: $('fAlm').value, beratBadan: $('fBerat').value, riwayat: $('fRiw').value, paketId: $('fPaket').value, diskon: $('fDisk').value, status: $('fSt').value, dp: $('fDp').value, metode: $('fMet').value };
+    noHp: $('fHp').value, alamat: $('fAlm').value, beratBadan: $('fBerat').value, riwayat: $('fRiw').value, paketId: $('fPaket').value, diskon: $('fDisk').value, status: $('fSt').value, dp: $('fDp').value, metode: $('fMet').value, tanpaJadwal: $('fTanpa').checked };
+  if (d.tanpaJadwal) { d.tanggal = ''; d.jam = ''; }
   const m = $('fmsg'); m.textContent = '';
   if (isOwner() && S.cab === 'ALL') { m.textContent = 'Pilih satu cabang di sidebar terlebih dahulu.'; return; }
-  if (!d.tanggal || !d.jam || !d.namaAnak.trim() || !d.paketId || !d.metode) { m.textContent = 'Tanggal, jam, nama anak, paket, dan metode wajib diisi.'; return; }
+  if ((!d.tanpaJadwal && (!d.tanggal || !d.jam)) || !d.namaAnak.trim() || !d.paketId || !d.metode) { m.textContent = d.tanpaJadwal ? 'Nama anak, paket, dan metode wajib diisi.' : 'Tanggal, jam, nama anak, paket, dan metode wajib diisi.'; return; }
   $('fbtn').disabled = true; $('fbtn').textContent = 'Menyimpan...';
   call('createBooking', [d], (r, resp) => {
     $('fbtn').disabled = false; $('fbtn').textContent = 'Simpan Booking'; toast(resp.message); const txt = bookingText(d);
-    ['fAnak', 'fUsia', 'fBerat', 'fOrtu', 'fHp', 'fAlm', 'fRiw'].forEach(i => $(i).value = ''); $('fDp').value = 0; $('fDisk').value = 0; hit(); loadBk(true); mWaBooking(txt, d.noHp);
+    ['fAnak', 'fUsia', 'fBerat', 'fOrtu', 'fHp', 'fAlm', 'fRiw'].forEach(i => $(i).value = ''); $('fDp').value = 0; $('fDisk').value = 0; $('fTanpa').checked = false; toggleTanpa(); hit(); loadBk(true); mWaBooking(txt, d.noHp);
   }, e => { $('fbtn').disabled = false; $('fbtn').textContent = 'Simpan Booking'; m.textContent = e; });
 }
 
 // ===== Formulir booking siap kirim ke WhatsApp =====
 function bookingText(d) {
   const tg = t => { const p = String(t || '').split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : (t || '-'); };
-  return ['🧾 FORMULIR BOOKING KHITAN PRIME', 'Khitan Premium – Nyaman, Aman, Profesional, Sunat Ceria, Anak Bahagia', '📅 Tanggal Booking: ' + tg(d.tanggal), '⏰ Jam yang Diinginkan: ' + d.jam, '',
+  return ['🧾 FORMULIR BOOKING KHITAN PRIME', 'Khitan Premium – Nyaman, Aman, Profesional, Sunat Ceria, Anak Bahagia', '📅 Tanggal Booking: ' + (d.tanggal ? tg(d.tanggal) : 'Belum ditentukan'), '⏰ Jam yang Diinginkan: ' + (d.jam || 'Belum ditentukan'), '',
     '👦 DATA ANAK', '• Nama Lengkap Anak: ' + d.namaAnak, '• Usia: ' + (d.usia || '-'), '• Berat Badan (kg): ' + (d.beratBadan || '-'), '• Riwayat Penyakit / Alergi:',
     d.riwayat ? '☐ Tidak ada\n☑ Ada, sebutkan: ' + d.riwayat : '☑ Tidak ada\n☐ Ada, sebutkan: ..........................', '',
     '👪 DATA ORANG TUA / WALI', '• Nama Orang Tua/Wali: ' + (d.namaOrtu || '-'), '• Nomor HP (WhatsApp): ' + (d.noHp || '-'), '• Alamat Lengkap: ' + (d.alamat || '-'), '', '📦 PAKET YANG DIPILIH']
@@ -267,9 +275,9 @@ function mAksi(id) {
 }
 const hit_ = (b, q) => !q || (b.NamaAnak + ' ' + b.ID).toLowerCase().indexOf(q.toLowerCase()) > -1;
 function renderB() {
-  const rows = S.bk.filter(b => b.Status === 'Belum Diproses' && hit_(b, $('qB').value) && inRange(b.Tanggal, 'fb'));
-  $('tB').innerHTML = rows.map(b => '<tr><td style="color:var(--navy);font-weight:700">' + esc(b.ID) + '</td><td><b>' + esc(b.NamaAnak) + '</b></td><td>' + esc(b.Usia || '-') + '</td><td>' + esc(b.BeratBadan || '-') + '</td><td>' + esc(b.NamaOrtu) + '</td><td>' + esc(b.NoHP || '-') + '</td><td>' + esc(b.Tanggal) + '</td><td>' + esc(b.Jam) + '</td><td>' + esc(b.NamaPaket) +
-    '</td><td>' + rp(b.DP) + '</td><td>' + rp(b.Sisa) + '</td><td><span class="badge b-wait">Belum Diproses</span></td><td><div class="act">' + waBtn(b) + '<button class="btn-sm btn-navy" onclick="mProses(\'' + b.ID + '\')"><i class="bi bi-check2-square"></i> Proses</button>' + moreBtn(b.ID) + '</div></td></tr>').join('') || '<tr><td colspan="13" style="color:var(--mute)">Tidak ada data.</td></tr>';
+  const rows = visB(); tandaiTab_();
+  $('tB').innerHTML = rows.map(b => '<tr><td style="color:var(--navy);font-weight:700">' + esc(b.ID) + '</td><td><b>' + esc(b.NamaAnak) + '</b><span class="sub2">' + esc((b.Usia || '-') + ' · ' + (b.BeratBadan || '-')) + '</span></td><td>' + esc(b.NamaOrtu) + '<span class="sub2">' + esc(b.NoHP || '-') + '</span></td><td>' + (tanpaJ_(b) ? '<span class="badge b-wait">Belum ditentukan</span>' : esc(b.Tanggal)) + '</td><td>' + esc(b.Jam || '') + '</td><td>' + esc(b.NamaPaket) +
+    '</td><td style="white-space:nowrap">' + rp(b.DP) + '<span class="sub2">Sisa ' + rp(b.Sisa) + '</span></td><td><span class="badge b-wait">Belum Diproses</span></td><td><div class="act">' + waBtn(b) + (tanpaJ_(b) ? '<button class="btn-sm btn-ghost" style="color:var(--ink)" onclick="mResched(\'' + b.ID + '\')" title="Tetapkan jadwal"><i class="bi bi-calendar2-check"></i> Jadwal</button>' : '') + '<button class="btn-sm btn-navy" onclick="mProses(\'' + b.ID + '\')"><i class="bi bi-check2-square"></i> Proses</button>' + moreBtn(b.ID) + '</div></td></tr>').join('') || '<tr><td colspan="9" style="color:var(--mute)">Tidak ada data.</td></tr>';
 }
 function renderP() {
   const rows = S.bk.filter(b => b.Status === 'Selesai' && hit_(b, $('qP').value) && inRange(b.TanggalProses, 'fp'));
@@ -356,7 +364,7 @@ function doLunas(id) {
 }
 function mResched(id) {
   const b = S.bk.filter(x => x.ID === id)[0];
-  openM('<h3>Reschedule ' + id + '</h3><label>Tanggal</label><input type="date" id="rT" value="' + esc(b.Tanggal) + '"><label>Jam</label><input type="time" id="rJ" value="' + esc(b.Jam) +
+  openM('<h3>' + (tanpaJ_(b) ? 'Tetapkan jadwal ' : 'Reschedule ') + id + '</h3><label>Tanggal</label><input type="date" id="rT" value="' + esc(b.Tanggal) + '"><label>Jam</label><input type="time" id="rJ" value="' + esc(b.Jam) +
     '"><div class="msg" id="mm"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn-ghost" style="color:var(--ink)" onclick="closeM()"><i class="bi bi-x-lg"></i> Batal</button><button onclick="doResched(\'' + id + '\')"><i class="bi bi-save"></i> Simpan</button></div>');
 }
 function doResched(id) {
@@ -556,7 +564,8 @@ function dlCsv(head, rows, name) {
   const blob = new Blob(['\uFEFF' + [head].concat(rows).map(r => r.map(csvEsc).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' }), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name + '-' + today_() + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
-const visB = () => S.bk.filter(b => b.Status === 'Belum Diproses' && hit_(b, $('qB').value) && inRange(b.Tanggal, 'fb')), visP = () => S.bk.filter(b => b.Status === 'Selesai' && hit_(b, $('qP').value) && inRange(b.TanggalProses, 'fp'));
+const JDW = { on: false }, tanpaJ_ = b => !String(b.Tanggal || '').trim(); // JDW.on: tab "Belum ada jadwal"
+const visB = () => S.bk.filter(b => b.Status === 'Belum Diproses' && tanpaJ_(b) === JDW.on && hit_(b, $('qB').value) && (JDW.on || inRange(b.Tanggal, 'fb'))), visP = () => S.bk.filter(b => b.Status === 'Selesai' && hit_(b, $('qP').value) && inRange(b.TanggalProses, 'fp'));
 function exportB() { const r = visB(); if (!r.length) { toast('Tidak ada data'); return; }
   dlCsv(['ID', 'Cabang', 'Nama Anak', 'Orang Tua', 'No HP', 'Tanggal', 'Jam', 'Paket', 'Harga', 'Diskon', 'DP', 'Sisa', 'Metode'], r.map(b => [b.ID, b.CabangID, b.NamaAnak, b.NamaOrtu, b.NoHP, b.Tanggal, b.Jam, b.NamaPaket, b.Harga, b.Diskon, b.DP, b.Sisa, b.Metode]), 'Pasien-Booking'); }
 function exportP() { const r = visP(); if (!r.length) { toast('Tidak ada data'); return; }
@@ -564,7 +573,8 @@ function exportP() { const r = visP(); if (!r.length) { toast('Tidak ada data');
 function kirimWA() { // buka WhatsApp tanpa nomor tujuan: pilih sendiri kontaknya (mis. dokter)
   const r = visB(); if (!r.length) { toast('Tidak ada data'); return; }
   const tg = t => { const p = String(t).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : t; };
-  window.open('https://wa.me/?text=' + encodeURIComponent(['*Data Pasien Booking — ' + tg(today_()) + '*', ''].concat(r.map((b, i) => (i + 1) + '. ' + tg(b.Tanggal) + ' - ' + b.NamaAnak + ' - ' + b.Jam + ' - ' + b.NamaPaket)).join('\n')), '_blank');
+  const d = $('fbD').value, s = $('fbS').value, per = JDW.on ? 'Belum ada jadwal' : d || s ? (d ? tg(d) : '...') + ' s/d ' + (s ? tg(s) : '...') : 'Semua tanggal'; // judul = rentang yang dipilih, bukan tanggal hari ini
+  window.open('https://wa.me/?text=' + encodeURIComponent(['*Data Pasien Booking — ' + per + '*', ''].concat(r.map((b, i) => (i + 1) + '. ' + (tanpaJ_(b) ? '(jadwal belum ditentukan)' : tg(b.Tanggal) + ' - ' + b.Jam) + ' - ' + b.NamaAnak + ' - ' + b.NamaPaket)).join('\n')), '_blank');
 }
 
 // ===== Rentang tanggal (Pasien Booking: fb, Pasien Diproses: fp, Homevisite: fh) =====

@@ -17,7 +17,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=4.14.0">
+<link rel="stylesheet" href="css/style.css?v=4.15.1">
 </head>
 <body>
 
@@ -90,6 +90,7 @@
       <div class="card">
         <div class="grid g2">
           <div><label>Tanggal *</label><input type="date" id="fTgl"></div><div><label>Jam *</label><input type="time" id="fJam"></div>
+          <div style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="fTanpa" style="width:auto" onchange="toggleTanpa()"> Pasien belum menentukan tanggal (jadwal ditetapkan nanti)</label></div>
           <div><label>Nama anak *</label><input id="fAnak"></div><div><label>Usia</label><input id="fUsia" placeholder="7 tahun 2 bulan"></div><div><label>Berat badan (kg)</label><input id="fBerat" inputmode="decimal" placeholder="22"></div>
           <div><label>Nama orang tua</label><input id="fOrtu"></div><div><label>No WhatsApp</label><input id="fHp" inputmode="tel" placeholder="0812..."></div>
           <div><label>Paket *</label><select id="fPaket" onchange="hit()"></select></div><div><label>Diskon (Rp)</label><input type="number" id="fDisk" value="0" oninput="hit()"></div>
@@ -107,9 +108,9 @@
 
     <section id="s-booking" class="sec-app">
       <h1><i class="bi bi-calendar-check"></i> Pasien Booking</h1>
-      <div class="tabs" id="tabsBk1" role="tablist"><button class="tab on" type="button" onclick="nav('booking')">Belum Diproses</button><button class="tab tab-kdp hide" type="button" onclick="nav('kdp')">Pengajuan DP <span id="kdpBadge" class="nbadge hide">0</span></button></div>
+      <div class="tabs" id="tabsBk1" role="tablist"><button class="tab on tab-blm" type="button" onclick="tabJadwal(false)">Belum Diproses</button><button class="tab tab-jdw" type="button" onclick="tabJadwal(true)">Belum ada jadwal <span class="nbadge hide">0</span></button><button class="tab tab-kdp hide" type="button" onclick="nav('kdp')">Pengajuan DP <span id="kdpBadge" class="nbadge hide">0</span></button></div>
       <div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn-sm btn-ghost" style="color:var(--ink)" onclick="exportB()"><i class="bi bi-file-earmark-excel"></i> Export Excel</button><button class="btn-sm btn-wa" onclick="kirimWA()"><i class="bi bi-whatsapp"></i> Kirim daftar via WA</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px"><div style="flex:1;min-width:140px"><label style="margin-top:0">Dari</label><input type="date" id="fbD" onchange="renderB()"></div><div style="flex:1;min-width:140px"><label style="margin-top:0">Sampai</label><input type="date" id="fbS" onchange="renderB()"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn-sm btn-ghost" style="color:var(--ink)" onclick="clearRange('fb')"><i class="bi bi-x-circle"></i> Tampilkan Semua</button></div></div><input id="qB" placeholder="Cari nama / ID..." oninput="renderB()">
-        <div class="tw" style="margin-top:8px"><table><thead><tr><th>ID</th><th>Nama Pasien</th><th>Usia</th><th>BB</th><th>Orang Tua</th><th>No HP</th><th>Tanggal</th><th>Jam</th><th>Paket</th><th>DP</th><th>Sisa</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tB"></tbody></table></div></div>
+        <div class="tw" style="margin-top:8px"><table><thead><tr><th>ID</th><th>Nama Pasien</th><th>Orang Tua / HP</th><th>Tanggal</th><th>Jam</th><th>Paket</th><th>DP / Sisa</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tB"></tbody></table></div></div>
     </section>
 
     <section id="s-proses" class="sec-app">
@@ -145,7 +146,7 @@
   </div></section>
 <section id="s-tg" class="sec-app"><h1><i class="bi bi-telegram"></i> Notifikasi Telegram</h1><div id="tgWrap"><p class="kon-empty">Memuat…</p></div></section>
 <section id="s-lembur" class="sec-app"><h1><i class="bi bi-alarm"></i> Pengajuan Lembur</h1><div id="lbrWrap"><p class="kon-empty">Memuat…</p></div></section>
-<section id="s-kdp" class="sec-app"><h1><i class="bi bi-calendar-check"></i> Pasien Booking</h1><div class="tabs" id="tabsBk2" role="tablist"><button class="tab" type="button" onclick="nav('booking')">Belum Diproses</button><button class="tab on tab-kdp hide" type="button" onclick="nav('kdp')">Pengajuan DP</button></div><div id="kdpWrap"><p class="kon-empty">Memuat…</p></div></section>
+<section id="s-kdp" class="sec-app"><h1><i class="bi bi-calendar-check"></i> Pasien Booking</h1><div class="tabs" id="tabsBk2" role="tablist"><button class="tab" type="button" onclick="tabJadwal(false)">Belum Diproses</button><button class="tab" type="button" onclick="tabJadwal(true)">Belum ada jadwal</button><button class="tab on tab-kdp hide" type="button" onclick="nav('kdp')">Pengajuan DP</button></div><div id="kdpWrap"><p class="kon-empty">Memuat…</p></div></section>
 <section id="s-hv" class="sec-app"><h1><i class="bi bi-house-heart"></i> Homevisite</h1>
       <div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px"><div style="flex:1;min-width:140px"><label style="margin-top:0">Dari</label><input type="date" id="fhD" onchange="renderHv()"></div><div style="flex:1;min-width:140px"><label style="margin-top:0">Sampai</label><input type="date" id="fhS" onchange="renderHv()"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn-sm btn-ghost" style="color:var(--ink)" onclick="clearRange('fh')"><i class="bi bi-x-circle"></i> Tampilkan Semua</button> <button class="btn-sm btn-ghost" style="color:var(--ink)" onclick="setMonth('fh')"><i class="bi bi-calendar-month"></i> Bulan Ini</button></div></div><div style="display:flex;gap:8px"><input id="qH" placeholder="Cari pasien / petugas..." oninput="renderHv()"><button style="white-space:nowrap" onclick="mHv()"><i class="bi bi-plus-lg"></i> Tambah</button></div>
         <div class="tw" style="margin-top:8px"><table><thead><tr><th>Tanggal</th><th>Pasien</th><th>Alamat</th><th>Petugas</th><th></th></tr></thead><tbody id="tH"></tbody></table></div></div></section>
@@ -174,7 +175,7 @@
 
 <script defer src="js/config.js?v=4.6.0"></script>
 <script defer src="js/api.js?v=4.6.0"></script>
-<script defer src="js/app.js?v=4.15.0"></script>
+<script defer src="js/app.js?v=4.18.0"></script>
 <script defer src="js/combo.js?v=4.6.0"></script>
 <script defer src="js/konsul.js?v=4.13.3"></script>
 <script defer src="js/pdfview.js?v=4.6.0"></script>
