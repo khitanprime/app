@@ -15,7 +15,7 @@
     if ((j === 'consent' || j === 'tindakan') && !S.docs[id + '|TTD']) { mTtd(id, () => doCetak(id, j), j); return; }
     const label = (DOKS.filter(d => d[0] === j)[0] || [j, j])[1], my = ++DV.n; DV.pdf = null; DV.link = null;
     openM('<h3>' + esc_(label) + ' — ' + esc_(id) + '</h3><div id="dvBox" class="dv-box"><p class="dv-load">Menyiapkan dokumen… (pertama kali bisa beberapa detik)</p></div><div class="msg" id="mm"></div>' +
-      '<div class="dv-act"><button id="dvDl" disabled><i class="bi bi-download"></i> Unduh</button>' + (KIRIM[j] ? '<button id="dvWa" class="btn-wa" disabled><i class="bi bi-whatsapp"></i> Kirim WhatsApp</button><button id="dvCp" class="btn-ghost" style="color:var(--ink)" disabled><i class="bi bi-link-45deg"></i> Salin tautan</button>' : '') +
+      '<div class="dv-act"><button id="dvDl" disabled><i class="bi bi-download"></i> Unduh</button>' + (KIRIM[j] ? '<button id="dvWa" class="btn-wa" disabled><i class="bi bi-whatsapp"></i> Kirim WhatsApp</button><button id="dvCp" class="btn-ghost" style="color:var(--ink)" disabled><i class="bi bi-clipboard"></i> Salin pesan</button>' : '') +
       '<button class="btn-ghost" style="color:var(--ink)" onclick="closeM()"><i class="bi bi-x-lg"></i> Tutup</button></div>');
     $('modalBody').style.maxWidth = '780px';
     api('getDokPdf', { id: id, jenis: j }).then(async r => {
@@ -25,7 +25,7 @@
       try { await PDFV.show($('dvBox'), r.data.pdf); } catch (e) { if ($('dvBox')) { $('dvBox').textContent = ''; $('mm').textContent = 'Pratinjau tidak dapat ditampilkan di perangkat ini. Gunakan tombol Unduh.'; } }
       if (my !== DV.n || !$('dvDl')) return;
       $('dvDl').disabled = false; $('dvDl').onclick = () => PDFV.save(DV.pdf.pdf, DV.pdf.nama);
-      if ($('dvWa')) { $('dvWa').disabled = false; $('dvWa').onclick = () => kirimWa(id, j); $('dvCp').disabled = false; $('dvCp').onclick = () => buatTautan(id, j).then(l => l && salin(l.url, 'Tautan disalin.')); }
+      if ($('dvWa')) { $('dvWa').disabled = false; $('dvWa').onclick = () => kirimWa(id, j); $('dvCp').disabled = false; $('dvCp').onclick = () => buatTautan(id, j).then(l => l && salin(pesanTeks(l), 'Pesan disalin — tempel di WhatsApp atau aplikasi lain.')); }
     });
   };
   async function buatTautan(id, j) { // kode pendek per dokumen; idempoten, berlaku 90 hari sejak terakhir dibuat/dikirim
@@ -33,15 +33,18 @@
     const r = await api('dokLink', { id: id, jenis: j }); if (!r.success) { if (r.code === 'AUTH' || /Sesi berakhir/.test(r.message || '')) authLost(r.message); else toast(r.message || 'Gagal membuat tautan.'); return null; }
     DV.link = Object.assign({ key: id + '|' + j, url: dokLinkUrl(r.data.kode) }, r.data); return DV.link;
   }
+  function pesanTeks(l) { // pesan lengkap (template Owner) — dipakai tombol Kirim WhatsApp dan Salin pesan
+    const isi = { ortu: l.ortu || '', nama_anak: l.nama || '', klinik: l.klinik || '', dokumen: l.judul || '', tautan: l.url, hari: String(l.hari || '') };
+    return String(l.tpl || '{tautan}').replace(/\{(\w+)\}/g, (m, k) => isi[k] !== undefined ? isi[k] : m);
+  }
   async function kirimWa(id, j) {
     const w = window.open('about:blank', '_blank'); if (w) { try { w.document.write('<p style="font-family:sans-serif;padding:20px">Membuka WhatsApp…</p>'); } catch (e) {} }
     const b = $('dvWa'); if (b) b.disabled = true; const l = await buatTautan(id, j); if (b) b.disabled = false;
     if (!l) { if (w) w.close(); return; }
-    const isi = { ortu: l.ortu || '', nama_anak: l.nama || '', klinik: l.klinik || '', dokumen: l.judul || '', tautan: l.url, hari: String(l.hari || '') };
-    const teks = String(l.tpl || '{tautan}').replace(/\{(\w+)\}/g, (m, k) => isi[k] !== undefined ? isi[k] : m); // template dari Owner (Ubah template pesan)
+    const teks = pesanTeks(l);
     const no = waNo(l.hp), url = 'https://wa.me/' + no + '?text=' + encodeURIComponent(teks);
     if (!no) toast('Nomor HP belum diisi/valid; pilih kontak di WhatsApp.');
-    if (w) w.location.href = url; else { salin(l.url, 'Pop-up diblokir. Tautan disalin — tempel di WhatsApp.'); }
+    if (w) w.location.href = url; else { salin(teks, 'Pop-up diblokir. Pesan disalin — tempel di WhatsApp.'); }
   }
 
   // ---- Owner: ubah template pesan WhatsApp per dokumen
