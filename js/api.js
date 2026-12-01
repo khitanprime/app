@@ -31,6 +31,7 @@ const ARGS = {
   saveTtd: ['id', 'dataUrl'], cetak: ['id', 'jenis'], saveCabang: ['o'], savePaket: ['o'], saveStaff: ['o'], hapusStaff: ['nama', 'role'],
   saveUser: ['o', 'baru'], hapusUser: ['username'],
   koreksiDP: '*', ajukanKoreksiDP: '*', putusKoreksiDP: '*', batalKoreksiDP: '*', getKoreksiDP: ['cab'],
+  tandaiVideo: '*', getVideoBelum: [], kirimLaporanVideo: [], pasangPemicuVideo: [],
   getObatKontrol: '*', obatKontrolCatat: '*', obatKontrolBatal: '*', getObatKeluar: '*'
 };
 function toData(action, args) {

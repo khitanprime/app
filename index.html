@@ -115,8 +115,8 @@
 
     <section id="s-proses" class="sec-app">
       <h1><i class="bi bi-clipboard2-pulse"></i> Pasien Selesai</h1>
-      <div class="card"><div style="margin-bottom:8px"><button class="btn-sm btn-ghost" style="color:var(--ink)" onclick="exportP()"><i class="bi bi-file-earmark-excel"></i> Export Excel</button> <button class="btn-sm btn-wa" onclick="kirimWAP()"><i class="bi bi-whatsapp"></i> Kirim daftar via WA</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px"><div style="flex:1;min-width:140px"><label style="margin-top:0">Dari</label><input type="date" id="fpD" onchange="renderP()"></div><div style="flex:1;min-width:140px"><label style="margin-top:0">Sampai</label><input type="date" id="fpS" onchange="renderP()"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn-sm btn-ghost" style="color:var(--ink)" onclick="setMonth('fp')"><i class="bi bi-calendar-month"></i> Bulan Ini</button></div></div><input id="qP" placeholder="Cari nama / ID..." oninput="renderP()">
-        <div class="tw" style="margin-top:8px"><table><thead><tr><th>ID</th><th>Nama Pasien</th><th>Orang Tua</th><th>Dokter</th><th>Asisten</th><th>Tanggal</th><th>Paket</th><th>Total Biaya</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tP"></tbody></table></div></div>
+      <div class="card"><div style="margin-bottom:8px"><button class="btn-sm btn-ghost" style="color:var(--ink)" onclick="exportP()"><i class="bi bi-file-earmark-excel"></i> Export Excel</button> <button class="btn-sm btn-wa" onclick="kirimWAP()"><i class="bi bi-whatsapp"></i> Kirim daftar via WA</button> <button class="btn-sm btn-ghost hide" id="vidLapBtn" style="color:var(--ink)" onclick="mVideoLap()"><i class="bi bi-camera-video"></i> Laporan video</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px"><div style="flex:1;min-width:140px"><label style="margin-top:0">Dari</label><input type="date" id="fpD" onchange="renderP()"></div><div style="flex:1;min-width:140px"><label style="margin-top:0">Sampai</label><input type="date" id="fpS" onchange="renderP()"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn-sm btn-ghost" style="color:var(--ink)" onclick="setMonth('fp')"><i class="bi bi-calendar-month"></i> Bulan Ini</button></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="qP" placeholder="Cari nama / ID..." oninput="renderP()" style="flex:2;min-width:160px"><select id="fvP" onchange="renderP()" style="flex:1;min-width:170px" aria-label="Filter video dokumentasi"><option value="">Video: semua</option><option value="belum">Video belum dikirim</option><option value="ya">Video sudah dikirim</option></select></div>
+        <div class="tw" style="margin-top:8px"><table><thead><tr><th>ID</th><th>Nama Pasien</th><th>Orang Tua</th><th>Dokter</th><th>Asisten</th><th>Tanggal</th><th>Paket</th><th>Total Biaya</th><th>Status</th><th>Video</th><th>Aksi</th></tr></thead><tbody id="tP"></tbody></table></div></div>
     </section>
 <section id="s-stok" class="sec-app"><h1><i class="bi bi-capsule"></i> Stok Obat &amp; BHP</h1>
       <div class="grid g2">
@@ -175,7 +175,7 @@
 
 <script defer src="js/config.js?v=4.6.0"></script>
 <script defer src="js/api.js?v=4.6.0"></script>
-<script defer src="js/app.js?v=4.18.0"></script>
+<script defer src="js/app.js?v=4.20.0"></script>
 <script defer src="js/combo.js?v=4.6.0"></script>
 <script defer src="js/konsul.js?v=4.13.3"></script>
 <script defer src="js/pdfview.js?v=4.6.0"></script>
@@ -186,6 +186,7 @@
 <script defer src="js/lembur.js?v=4.12.1"></script>
 <script defer src="js/honor.js?v=4.14.0"></script>
 <script defer src="js/obatkontrol.js?v=4.19.1"></script>
+<script defer src="js/video.js?v=4.20.0"></script>
 <script defer src="js/menu.js?v=4.13.0"></script>
 </body>
 </html>

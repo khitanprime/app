@@ -280,9 +280,10 @@ function renderB() {
     '</td><td style="white-space:nowrap">' + rp(b.DP) + '<span class="sub2">Sisa ' + rp(b.Sisa) + '</span></td><td><span class="badge b-wait">Belum Diproses</span></td><td><div class="act">' + waBtn(b) + (tanpaJ_(b) ? '<button class="btn-sm btn-ghost" style="color:var(--ink)" onclick="mResched(\'' + b.ID + '\')" title="Tetapkan jadwal"><i class="bi bi-calendar2-check"></i> Jadwal</button>' : '') + '<button class="btn-sm btn-navy" onclick="mProses(\'' + b.ID + '\')"><i class="bi bi-check2-square"></i> Proses</button>' + moreBtn(b.ID) + '</div></td></tr>').join('') || '<tr><td colspan="9" style="color:var(--mute)">Tidak ada data.</td></tr>';
 }
 function renderP() {
-  const rows = S.bk.filter(b => b.Status === 'Selesai' && hit_(b, $('qP').value) && inRange(b.TanggalProses, 'fp'));
+  const rows = S.bk.filter(b => b.Status === 'Selesai' && hit_(b, $('qP').value) && inRange(b.TanggalProses, 'fp') && (window.vidOk ? vidOk(b) : true));
+  const vb = $('vidLapBtn'); if (vb) vb.classList.toggle('hide', !isOwner());
   $('tP').innerHTML = rows.map(b => '<tr><td style="color:var(--navy);font-weight:700">' + esc(b.ID) + '</td><td><b>' + esc(b.NamaAnak) + '</b></td><td>' + esc(b.NamaOrtu) + '</td><td>' + esc(b.Dokter) + '</td><td>' + esc(b.Asisten) + '</td><td>' + esc(b.TanggalProses) + '</td><td>' + esc(b.NamaPaket) +
-    '</td><td>' + rp((Number(b.Harga) || 0) - (Number(b.Diskon) || 0)) + '</td><td><span class="badge b-ok">Selesai</span></td><td><div class="act">' + waBtn(b) + '<button class="btn-sm btn-navy" onclick="mDok(\'' + b.ID + '\')"><i class="bi bi-file-earmark-pdf"></i> Dokumen</button>' + (isOwner() ? moreBtn(b.ID) : '') + '</div></td></tr>').join('') || '<tr><td colspan="10" style="color:var(--mute)">Tidak ada data.</td></tr>';
+    '</td><td>' + rp((Number(b.Harga) || 0) - (Number(b.Diskon) || 0)) + '</td><td><span class="badge b-ok">Selesai</span></td><td>' + (window.vidCell ? vidCell(b) : '') + '</td><td><div class="act">' + waBtn(b) + '<button class="btn-sm btn-navy" onclick="mDok(\'' + b.ID + '\')"><i class="bi bi-file-earmark-pdf"></i> Dokumen</button>' + (isOwner() ? moreBtn(b.ID) : '') + '</div></td></tr>').join('') || '<tr><td colspan="11" style="color:var(--mute)">Tidak ada data.</td></tr>';
 }
 
 // ===== Modal proses / reschedule =====
