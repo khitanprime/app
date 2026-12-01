@@ -120,7 +120,7 @@
     </section>
 <section id="s-stok" class="sec-app"><h1><i class="bi bi-capsule"></i> Stok Obat &amp; BHP</h1>
       <div class="grid g2">
-        <div class="card"><div style="display:flex;justify-content:space-between"><h3><i class="bi bi-capsule"></i> Obat</h3><button class="btn-sm" onclick="mStokBaru('obat')"><i class="bi bi-plus-lg"></i> Tambah</button></div><div class="tw"><table><thead><tr><th>Nama</th><th>Stok</th><th></th></tr></thead><tbody id="st_obat"></tbody></table></div></div>
+        <div class="card"><div style="display:flex;justify-content:space-between"><h3><i class="bi bi-capsule"></i> Obat</h3><span style="display:flex;gap:6px"><button class="btn-sm btn-ghost" style="color:var(--ink)" onclick="mObatKeluar()"><i class="bi bi-clipboard-data"></i> Obat keluar</button><button class="btn-sm" onclick="mStokBaru('obat')"><i class="bi bi-plus-lg"></i> Tambah</button></span></div><div class="tw"><table><thead><tr><th>Nama</th><th>Stok</th><th></th></tr></thead><tbody id="st_obat"></tbody></table></div></div>
         <div class="card"><div style="display:flex;justify-content:space-between"><h3><i class="bi bi-bandaid"></i> BHP</h3><button class="btn-sm" onclick="mStokBaru('bhp')"><i class="bi bi-plus-lg"></i> Tambah</button></div><div class="tw"><table><thead><tr><th>Nama</th><th>Stok</th><th></th></tr></thead><tbody id="st_bhp"></tbody></table></div></div>
       </div></section>
     <section id="s-keu" class="sec-app"><h1><i class="bi bi-cash-coin"></i> Keuangan</h1>
@@ -185,6 +185,7 @@
 <script defer src="js/ttd.js?v=4.10.0"></script>
 <script defer src="js/lembur.js?v=4.12.1"></script>
 <script defer src="js/honor.js?v=4.14.0"></script>
+<script defer src="js/obatkontrol.js?v=4.19.0"></script>
 <script defer src="js/menu.js?v=4.13.0"></script>
 </body>
 </html>

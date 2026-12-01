@@ -30,7 +30,8 @@ const ARGS = {
   addPengeluaran: ['cab', 'tgl', 'ket', 'jml'], hapusPengeluaran: ['id'], addHomevisit: ['cab', 'o'], hapusHomevisit: ['id'],
   saveTtd: ['id', 'dataUrl'], cetak: ['id', 'jenis'], saveCabang: ['o'], savePaket: ['o'], saveStaff: ['o'], hapusStaff: ['nama', 'role'],
   saveUser: ['o', 'baru'], hapusUser: ['username'],
-  koreksiDP: '*', ajukanKoreksiDP: '*', putusKoreksiDP: '*', batalKoreksiDP: '*', getKoreksiDP: ['cab']
+  koreksiDP: '*', ajukanKoreksiDP: '*', putusKoreksiDP: '*', batalKoreksiDP: '*', getKoreksiDP: ['cab'],
+  getObatKontrol: '*', obatKontrolCatat: '*', obatKontrolBatal: '*', getObatKeluar: '*'
 };
 function toData(action, args) {
   if (!Array.isArray(args)) return args || {};
