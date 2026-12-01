@@ -5,6 +5,8 @@
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const gagal = r => { if (r && (r.code === 'AUTH' || /Sesi berakhir/.test(r.message || ''))) authLost(r.message); else toast((r && r.message) || 'Gagal.'); };
   const tglWaktu = ms => ms ? new Date(ms).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+  const TUTUP = '<button type="button" class="btn-sm btn-ghost" style="color:var(--ink)" onclick="closeM()" aria-label="Tutup" title="Tutup"><i class="bi bi-x-lg"></i> Tutup</button>';
+  const kepala = judul => '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><h3 style="margin:0">' + judul + '</h3>' + TUTUP + '</div>';
   const OK = { id: '', data: null, baris: [], cat: '' };
 
   // ---- ikon kapsul di tiap pasien Selesai (sama seperti ikon konsultasi)
@@ -13,7 +15,7 @@
 
   window.mObatK = function (id) {
     OK.id = String(id); OK.data = null; OK.baris = []; OK.cat = '';
-    openM('<h3><i class="bi bi-capsule"></i> Obat Kontrol</h3><div id="okBox"><p style="color:var(--mute)">Memuat…</p></div>');
+    openM(kepala('<i class="bi bi-capsule"></i> Obat Kontrol') + '<div id="okBox"><p style="color:var(--mute)">Memuat…</p></div>');
     muat();
   };
   function muat() {
@@ -76,7 +78,7 @@
   // ---- laporan obat keluar (menu Stok)
   window.mObatKeluar = function () {
     const n = new Date(), p2 = v => String(v).padStart(2, '0'), s = n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()), d1 = s.slice(0, 8) + '01';
-    openM('<h3><i class="bi bi-clipboard-data"></i> Laporan Obat Keluar</h3><p style="font-size:12px;color:var(--mute);margin:0 0 6px">Obat yang dipakai saat tindakan + obat yang diberikan saat kontrol (catatan yang dibatalkan tidak dihitung).</p>' +
+    openM(kepala('<i class="bi bi-clipboard-data"></i> Laporan Obat Keluar') + '<p style="font-size:12px;color:var(--mute);margin:0 0 6px">Obat yang dipakai saat tindakan + obat yang diberikan saat kontrol (catatan yang dibatalkan tidak dihitung).</p>' +
       '<div class="grid g2"><div><label>Dari</label><input type="date" id="okD" value="' + d1 + '"></div><div><label>Sampai</label><input type="date" id="okS" value="' + s + '"></div></div><button style="margin-top:8px" id="okLap"><i class="bi bi-search"></i> Tampilkan</button><div class="msg" id="okLm"></div><div id="okHasil"></div>');
     $('okLap').onclick = () => {
       $('okLm').textContent = ''; const b = $('okLap'); b.disabled = true;
