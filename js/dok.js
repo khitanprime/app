@@ -3,7 +3,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const KURL = (typeof KONSUL_URL !== 'undefined' && KONSUL_URL) || 'https://khitanprime.github.io/pasien/';
-  const dokLinkUrl = kode => String(KURL).replace(/\/?$/, '/') + '#/d/' + encodeURIComponent(kode);
+  const dokLinkUrl = kode => String(KURL).replace(/\/?$/, '/') + 'd/#' + encodeURIComponent(kode); // halaman pengantar /d/ = judul pratinjau "Dokumen Khitan Prime"
   const KIRIM = { booking: 1, invoice: 1, payment: 1 };
   const esc_ = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const waNo = hp => { let d = String(hp || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); else if (d.startsWith('8')) d = '62' + d; return d.length >= 9 ? d : ''; };
