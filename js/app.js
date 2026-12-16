@@ -188,7 +188,11 @@ function teksPB() { // teks daftar sesuai filter aktif; emoji ditulis sebagai ko
 }
 function kirimWaPB() { // buka WhatsApp tanpa nomor tujuan: pilih sendiri kontaknya
   const t = teksPB(); if (!t) { toast('Tidak ada data'); return; }
-  window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+  const u = 'https://wa.me/?text=' + encodeURIComponent(t);
+  if (u.length <= 6000) { window.open(u, '_blank'); return; }
+  // Daftar panjang: tautan wa.me terpotong oleh WhatsApp (pesan berhenti di tengah). Pakai menu bagikan HP agar utuh.
+  if (navigator.share) { navigator.share({ text: t }).catch(function () {}); return; }
+  salinPB(); toast('Daftar terlalu panjang untuk tautan WhatsApp. Teks sudah disalin, tempel (paste) di WhatsApp.');
 }
 function salinPB() { // cadangan: salin teks lalu tempel manual di WhatsApp (emoji pasti ikut)
   const t = teksPB(); if (!t) { toast('Tidak ada data'); return; }

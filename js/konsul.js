@@ -105,7 +105,7 @@
     const b = el('div', 'kon-m me kon-rx'); b.dataset.rid = m.resep; b.appendChild(el('span', 'kon-ph', 'Memuat resep…')); loadResep(m.resep, b); return b;
   }
   function loadResep(rid, box) {
-    const id = KON.id; api('getKonsulResep', { id: id, rid: rid }).then(r => { if (id !== KON.id) return; box.textContent = ''; if (!r.success) { box.appendChild(el('span', 'kon-ph', 'Resep tidak dapat dimuat.')); return; } box.appendChild(resepCard(r.data)); });
+    const id = KON.id; api('getKonsulResep', { id: id, rid: rid }).then(r => { if (id !== KON.id) return; box.textContent = ''; if (!r.success) { box.appendChild(el('span', 'kon-ph', 'Resep tidak dapat dimuat.')); return; } if (r.data && r.data.status === 'Dibatalkan') { box.remove(); return; } box.appendChild(resepCard(r.data)); }); // resep batal hilang dari chat; catatan "dibatalkan oleh" tetap
   }
   function refreshResep(rid) { document.querySelectorAll('.kon-rx[data-rid="' + rid + '"]').forEach(b => loadResep(rid, b)); }
   const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
