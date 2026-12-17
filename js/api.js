@@ -32,6 +32,7 @@ const ARGS = {
   saveUser: ['o', 'baru'], hapusUser: ['username'],
   koreksiDP: '*', ajukanKoreksiDP: '*', putusKoreksiDP: '*', batalKoreksiDP: '*', getKoreksiDP: ['cab'],
   tandaiVideo: '*', getVideoBelum: [], kirimLaporanVideo: [], pasangPemicuVideo: [],
+  getSertifikat: ['id'],
   getObatKontrol: '*', obatKontrolCatat: '*', obatKontrolBatal: '*', getObatKeluar: '*'
 };
 function toData(action, args) {
