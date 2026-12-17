@@ -74,10 +74,17 @@
     }, m => { delete sedang[id]; toast(m || 'Sertifikat tidak tersedia.'); });
   };
 
-  // ikon di kolom Aksi Pasien Selesai (sejajar ikon lain); hanya untuk tindakan sejak MULAI
+  const baru = b => (b.Status === 'Selesai' && String(b.TanggalProses || '').slice(0, 10) >= MULAI) || b.Status === 'Belum Diproses'; // booking boleh dicetak lebih dulu
+  // baris di popup Dokumen (dibuka dari Booking maupun Pasien Selesai)
+  window.sertRow = function (b) {
+    if (!baru(b)) return ''; // selesai sebelum fitur sertifikat: tidak ada sertifikat
+    return '<button class="btn-sm" style="width:100%;margin-top:8px;justify-content:space-between" onclick="closeM();sertCetak(\'' + esc_(b.ID) + '\')"><span>Sertifikat Khitan (A4)</span><span><i class="bi bi-printer"></i> Cetak</span></button>';
+  };
+
+  // ikon di kolom Aksi (Booking dan Pasien Selesai); Selesai hanya untuk tindakan sejak MULAI
   const _wa = waBtn;
   waBtn = function (b) {
-    const ik = b.Status === 'Selesai' && String(b.TanggalProses || '').slice(0, 10) >= MULAI ?
+    const ik = baru(b) ?
       '<button class="ic btn-ghost" style="color:#B45309;background:#FEF3C7" title="Cetak sertifikat" aria-label="Cetak sertifikat ' + esc_(b.NamaAnak) + '" onclick="sertCetak(\'' + esc_(b.ID) + '\')"><i class="bi bi-award"></i></button>' : '';
     return _wa(b) + ik;
   };

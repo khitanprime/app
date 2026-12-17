@@ -522,7 +522,7 @@ const DOKS = [['booking', 'Booking Confirmation'], ['invoice', 'Invoice'], ['con
 function mDok(id) {
   const b = S.bk.filter(x => x.ID === id)[0]; if (!b) return; const selesai = b.Status === 'Selesai';
   openM('<h3>Dokumen ' + id + '</h3><p style="color:var(--mute);margin:4px 0">Tanda tangan orang tua: <b>' + (S.docs[id + '|TTD'] ? 'sudah ada' : 'belum ada') + '</b></p>' +
-    DOKS.filter(d => d[0] !== 'tindakan' || selesai).filter(d => d[0] !== 'payment' || selesai || Number(b.Sisa) <= 0).map(d => '<button class="btn-sm" style="width:100%;margin-top:8px;justify-content:space-between" onclick="doCetak(\'' + id + '\',\'' + d[0] + '\')"><span>' + d[1] + '</span><span>' + (S.docs[id + '|' + d[0]] ? 'Buka ✓' : 'Buat') + '</span></button>').join('') +
+    DOKS.filter(d => d[0] !== 'tindakan' || selesai).filter(d => d[0] !== 'payment' || selesai || Number(b.Sisa) <= 0).map(d => '<button class="btn-sm" style="width:100%;margin-top:8px;justify-content:space-between" onclick="doCetak(\'' + id + '\',\'' + d[0] + '\')"><span>' + d[1] + '</span><span>' + (S.docs[id + '|' + d[0]] ? 'Buka ✓' : 'Buat') + '</span></button>').join('') + (window.sertRow ? sertRow(b) : '') +
     '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn-ghost btn-sm" style="color:var(--ink)" onclick="mTtd(\'' + id + '\')"><i class="bi bi-pen"></i> Ulangi tanda tangan</button><button class="btn-ghost btn-sm" style="color:var(--ink)" onclick="closeM()"><i class="bi bi-x-lg"></i> Tutup</button></div>');
 }
 // Unduh PDF lewat tab sementara, lalu tab itu ditutup otomatis setelah unduhan dimulai (tab kosong tidak menumpuk).
