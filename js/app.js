@@ -39,10 +39,11 @@ function barRamp(on) { clearInterval(RAMP_T); RAMP = 0; if (on) RAMP_T = setInte
 function barUpdate(force) { const b = $('loadBar'); if (!b) return; b.style.width = (force !== undefined ? force : Math.min(95, Math.max(Math.round(RAMP), Math.round(DONE / Math.max(TOT, 1) * 100)))) + '%'; }
 // Muat semua data menu di muka (dashboard, booking, stok, dokumen, homevisite, keuangan, laporan, + master untuk Owner)
 function prefetchAll() { refreshAll(true); }
-function enterApp(minMs) { // tunggu semua panggilan selesai (min. supaya tidak berkedip, maks. 25 dtk), lalu buka aplikasi
+function enterApp(minMs, tanpaTunggu) { // tunggu semua panggilan selesai (min. supaya tidak berkedip, maks. 25 dtk), lalu buka aplikasi (tanpaTunggu: data dari cache F5 sudah tampil, segarkan di latar)
   const t0 = Date.now(); let fin = false;
   const go = () => { if (fin) return; fin = true; IDLE_CB = null; if (!S.token) { hideLoad(); return; } barUpdate(100); loadText('Siap!'); setTimeout(() => { show('app'); showSec('dash'); hideLoad(); }, 250); };
   const check = () => { const w = minMs - (Date.now() - t0); if (w > 0) setTimeout(go, w); else go(); };
+  if (tanpaTunggu) { go(); return; }
   setTimeout(() => { if (PEND > 0) go(); }, 25000);
   if (PEND <= 0) check(); else IDLE_CB = check;
 }
@@ -65,7 +66,7 @@ function doLogin() {
 }
 function resetState() { Object.assign(S, { token: null, role: '', nama: '', cab: '', master: null, bk: [], hv: [], stok: { obat: [], bhp: [] }, docs: {}, adm: null, stf: null, restoring: false, epoch: S.epoch + 1, t: {}, sig: {} });
   ['tB', 'tP', 'tH', 'kPen', 'kOut'].forEach(i => { const e = $(i); if (e) e.innerHTML = ''; }); // data pasien tidak tertinggal di layar setelah keluar
-  const nb = $('netBar'); if (nb) nb.classList.add('hide'); try { localStorage.removeItem('kp_sess'); } catch (e) {} }
+  const nb = $('netBar'); if (nb) nb.classList.add('hide'); try { localStorage.removeItem('kp_sess'); } catch (e) {} try { sessionStorage.removeItem('kp_rc'); } catch (e) {} RC.res = {}; }
 function doLogout() { if (S.token) api('logout', {}); resetState(); show('login'); }
 
 // ===== Bootstrap & prefetch di latar belakang =====
@@ -76,7 +77,8 @@ function ingestMaster(m) {
     m.cabang.map(c => '<option value="' + esc(c.CabangID) + '">' + esc(c.Nama) + '</option>').join('');
   sel.value = S.cab; fillForm();
 }
-function setCabang(v) { S.cab = v; S.epoch++; S.t = {}; S.bk = []; S.hv = []; S.stok = { obat: [], bhp: [] }; S.docs = {}; renderB(); renderP(); refreshAll(true); }
+function segarkanData() { if (!isOwner()) return; toast('Membaca ulang data dari Sheets…'); call('segarkanCache', [], () => { refreshAll(true); toast('Data disegarkan.'); }, m => toast(m)); }
+function setCabang(v) { S.cab = v; RC.res = {}; S.epoch++; S.t = {}; S.bk = []; S.hv = []; S.stok = { obat: [], bhp: [] }; S.docs = {}; renderB(); renderP(); refreshAll(true); }
 function loadAll() { pull(['dash', 'bk', 'stokO', 'stokB', 'docs'], true); } // dipanggil setelah menulis data: 1 panggilan, bukan 5
 
 // ===== Lapisan data: banyak menu diambil dalam 1 panggilan (batch) =====
@@ -100,11 +102,15 @@ function rangeNow() { ensureDates(); return { kD: $('kD').value, kS: $('kS').val
 function showNet(m) { $('netMsg').textContent = m || 'Gagal memuat data.'; $('netBar').classList.remove('hide'); }
 function netOk() { $('netBar').classList.add('hide'); }
 // Terapkan hasil batch ke layar. Mengembalikan pesan galat pertama (jika ada).
+// Cache F5: hasil terakhir tiap sumber data disimpan di sessionStorage (per tab, hilang saat tab ditutup / keluar), supaya muat ulang halaman tampil seketika
+const RC = { res: {}, tm: 0 };
+function rcSimpan() { clearTimeout(RC.tm); RC.tm = setTimeout(() => { try { if (!S.token) return; const j = JSON.stringify({ tok: String(S.token).slice(-16), cab: S.cab, t: Date.now(), res: RC.res }); if (j.length > 3500000) return; sessionStorage.setItem('kp_rc', j); } catch (e) { try { sessionStorage.removeItem('kp_rc'); } catch (e2) {} } }, 1200); }
+function rcMuat(x) { try { const o = JSON.parse(sessionStorage.getItem('kp_rc') || 'null'); if (o && o.tok === String(x.token).slice(-16) && o.cab === x.cab && Date.now() - o.t < 6 * 3600000 && o.res && o.res.boot) return o; } catch (e) {} return null; }
 function ingest(res) {
   let bad = '';
   Object.keys(SRC).forEach(k => {
     const r = res && res[k]; if (!r) return;
-    if (r.success) { S.t[k] = Date.now(); if (S.sig[k] === undefined) S.sig[k] = JSON.stringify(SRC[k].d()); try { SRC[k].ok(r.data); } catch (e) { console.error(k, e); } }
+    if (r.success) { S.t[k] = Date.now(); RC.res[k] = r; rcSimpan(); if (S.sig[k] === undefined) S.sig[k] = JSON.stringify(SRC[k].d()); try { SRC[k].ok(r.data); } catch (e) { console.error(k, e); } }
     else if (r.code === 'AUTH') authLost(r.message);
     else if (!bad) bad = r.message || 'Gagal memuat data.';
   });
@@ -601,7 +607,10 @@ function kirimWAP() { // daftar pasien selesai sesuai filter yang tampil
   const x = ls('kp_sess');
   if (!x || !x.token || x.exp < Date.now()) { try { localStorage.removeItem('kp_sess'); } catch (e) {} return; }
   Object.assign(S, { token: x.token, role: x.role, nama: x.nama, cab: x.cab, restoring: true });
-  $('who').textContent = x.nama + ' · ' + x.role; setWelcome(x.nama, x.role); showLoad('Memulihkan sesi ' + x.nama + '...'); prefetchAll(); enterApp(1200);
+  $('who').textContent = x.nama + ' · ' + x.role; setWelcome(x.nama, x.role);
+  const rc = rcMuat(x); // ada data F5 tersimpan: tampilkan langsung, lalu segarkan dari server di latar
+  if (rc) { try { ingest(rc.res); S.restoring = true; S.t = {}; } catch (e) { console.error(e); } }
+  showLoad('Memulihkan sesi ' + x.nama + '...'); prefetchAll(); enterApp(1200, !!(rc && S.master));
 })();
 
 // ===== Pemanasan server: saat halaman login tampil & saat tab kembali aktif setelah lama di latar belakang =====
