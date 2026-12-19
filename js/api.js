@@ -90,11 +90,11 @@ async function api(action, data, opt) {
 }
 
 // ===== Pemanggil gaya lama: call('aksi', [argumen...], onSukses, onGagal) =====
-// PEND/TOT/DONE dipakai layar loading untuk tahu kapan semua data siap.
-let PEND = 0, TOT = 0, DONE = 0, IDLE_CB = null;
-function pendDone() { PEND--; DONE++; barUpdate(); if (PEND <= 0 && IDLE_CB) { const f = IDLE_CB; IDLE_CB = null; f(); } }
+// PEND = jumlah panggilan data yang sedang berjalan; IDLE_CB dipanggil saat semuanya selesai (mematikan kerangka dashboard).
+let PEND = 0, IDLE_CB = null;
+function pendDone() { PEND--; if (PEND <= 0 && IDLE_CB) { const f = IDLE_CB; IDLE_CB = null; f(); } }
 function call(action, args, ok, fail) {
-  PEND++; TOT++;
+  PEND++;
   api(action, toData(action, args)).then(r => {
     try {
       if (!r.success) {

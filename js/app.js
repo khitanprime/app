@@ -17,54 +17,36 @@ function show(v) { ['login', 'app'].forEach(x => $(x).classList.toggle('hide', x
 
 // (call() sekarang ada di js/api.js — memakai fetch ke Google Apps Script)
 
-// ===== Layar loading: video tampil selama login + data semua menu disiapkan di latar belakang =====
-function showLoad(txt) {
-  TOT = 0; DONE = 0; barUpdate(0); barRamp(true);
-  const s = $('loadScr'), v = $('loadVid'); loadText(txt);
-  if (!v.src) {
-    v.poster = 'assets/loading-poster.jpg'; v.src = 'assets/loading.mp4';
-    v.onerror = () => { v.classList.add('hide'); $('loadSpin').classList.remove('hide'); }; // video gagal diputar: pakai spinner
-  }
-  s.classList.remove('hide', 'out');
-  if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
-}
-function hideLoad() {
-  const s = $('loadScr'); if (!s || s.classList.contains('hide')) return;
-  barRamp(false);
-  s.classList.add('out'); setTimeout(() => { s.classList.add('hide'); try { $('loadVid').pause(); } catch (e) {} }, 380);
-}
-function loadText(t) { const e = $('loadTxt'); if (e && t) e.textContent = t; }
-let RAMP = 0, RAMP_T = null;
-function barRamp(on) { clearInterval(RAMP_T); RAMP = 0; if (on) RAMP_T = setInterval(() => { RAMP += (90 - RAMP) * 0.07; barUpdate(); }, 250); } // bar bergerak pelan selagi menunggu 1 panggilan besar
-function barUpdate(force) { const b = $('loadBar'); if (!b) return; b.style.width = (force !== undefined ? force : Math.min(95, Math.max(Math.round(RAMP), Math.round(DONE / Math.max(TOT, 1) * 100)))) + '%'; }
+// ===== Pembukaan aplikasi tanpa layar loading =====
+// Aplikasi langsung terbuka begitu login berhasil. Selama data masih dalam perjalanan, dashboard menampilkan kerangka berkilau (skeleton) yang hilang sendiri saat semua panggilan selesai.
+let MUAT_T = null;
+function muat(on) { document.body.classList.toggle('muat', !!on); clearTimeout(MUAT_T); if (on) MUAT_T = setTimeout(() => muat(false), 25000); } // batas aman 25 detik: kerangka tidak mungkin menempel selamanya
 // Muat semua data menu di muka (dashboard, booking, stok, dokumen, homevisite, keuangan, laporan, + master untuk Owner)
 function prefetchAll() { refreshAll(true); }
-function enterApp(minMs, tanpaTunggu) { // tunggu semua panggilan selesai (min. supaya tidak berkedip, maks. 25 dtk), lalu buka aplikasi (tanpaTunggu: data dari cache F5 sudah tampil, segarkan di latar)
-  const t0 = Date.now(); let fin = false;
-  const go = () => { if (fin) return; fin = true; IDLE_CB = null; if (!S.token) { hideLoad(); return; } barUpdate(100); loadText('Siap!'); setTimeout(() => { show('app'); showSec('dash'); hideLoad(); }, 250); };
-  const check = () => { const w = minMs - (Date.now() - t0); if (w > 0) setTimeout(go, w); else go(); };
-  if (tanpaTunggu) { go(); return; }
-  setTimeout(() => { if (PEND > 0) go(); }, 25000);
-  if (PEND <= 0) check(); else IDLE_CB = check;
+function enterApp() {
+  if (!S.token) return;
+  show('app'); showSec('dash');
+  if (PEND > 0 && !S.dashAda) { muat(true); IDLE_CB = () => muat(false); } // kerangka hanya bila dashboard memang belum punya data (data F5/boot tidak ditutup kerangka)
 }
 
 // ===== Login / logout =====
-function authLost(msg) { const r0 = S.restoring || !S.token; resetState(); hideLoad(); show('login'); if (!r0) toast(msg || 'Sesi berakhir, silakan login lagi.'); warmUpServer(); }
+function authLost(msg) { const r0 = S.restoring || !S.token; resetState(); show('login'); if (!r0) toast(msg || 'Sesi berakhir, silakan login lagi.'); warmUpServer(); }
 function doLogin() {
-  const u = $('lu').value.trim(), p = $('lp').value; $('lmsg').textContent = '';
-  if (!u || !p) { $('lmsg').textContent = 'Username dan password wajib diisi.'; return; }
-  if ($('lbtn').disabled) return;
-  $('lbtn').disabled = true; $('lbtn').textContent = 'Memproses...'; showLoad('Memeriksa akun...');
-  const reset = () => { $('lbtn').disabled = false; $('lbtn').textContent = 'Masuk'; };
+  const u = $('lu').value.trim(), p = $('lp').value, lm = $('lmsg'), btn = $('lbtn'); lm.textContent = ''; lm.classList.remove('info');
+  if (!u || !p) { lm.textContent = 'Username dan password wajib diisi.'; return; }
+  if (btn.disabled) return;
+  btn.disabled = true; btn.innerHTML = '<span class="bspin"></span>Masuk…';
+  const slow = setTimeout(() => { lm.classList.add('info'); lm.textContent = 'Server sedang disiapkan, mohon tunggu sebentar…'; }, 4000); // keterangan jujur bila server lambat (bangun dari tidur)
+  const reset = () => { clearTimeout(slow); btn.disabled = false; btn.textContent = 'Masuk'; lm.classList.remove('info'); lm.textContent = ''; };
   call('login', [u, p, rangeNow()], d => {
     reset();
     Object.assign(S, { token: d.token, role: d.role, nama: d.nama, cab: d.role === 'Owner' ? 'ALL' : d.cabang, bk: [], hv: [], stok: { obat: [], bhp: [] }, docs: {}, epoch: S.epoch + 1, t: {}, sig: {} });
     $('lp').value = ''; $('who').textContent = d.nama + ' · ' + d.role; setWelcome(d.nama, d.role);
     ls('kp_sess', { token: d.token, role: d.role, nama: d.nama, cab: S.cab, exp: Date.now() + 5.9 * 3600000 }); // tetap login ±6 jam (sama dengan masa sesi server)
-    loadText('Menyiapkan data untuk ' + d.nama + '...'); if (d.boot) ingest(d.boot); else prefetchAll(); enterApp(1500);
-  }, m => { reset(); hideLoad(); $('lmsg').textContent = m; });
+    if (d.boot) ingest(d.boot); else prefetchAll(); enterApp();
+  }, m => { reset(); lm.textContent = m; });
 }
-function resetState() { Object.assign(S, { token: null, role: '', nama: '', cab: '', master: null, bk: [], hv: [], stok: { obat: [], bhp: [] }, docs: {}, adm: null, stf: null, restoring: false, epoch: S.epoch + 1, t: {}, sig: {} });
+function resetState() { muat(false); S.dashAda = false; Object.assign(S, { token: null, role: '', nama: '', cab: '', master: null, bk: [], hv: [], stok: { obat: [], bhp: [] }, docs: {}, adm: null, stf: null, restoring: false, epoch: S.epoch + 1, t: {}, sig: {} });
   ['tB', 'tP', 'tH', 'kPen', 'kOut'].forEach(i => { const e = $(i); if (e) e.innerHTML = ''; }); // data pasien tidak tertinggal di layar setelah keluar
   const nb = $('netBar'); if (nb) nb.classList.add('hide'); try { localStorage.removeItem('kp_sess'); } catch (e) {} try { sessionStorage.removeItem('kp_rc'); } catch (e) {} RC.res = {}; }
 function doLogout() { if (S.token) api('logout', {}); resetState(); show('login'); }
@@ -85,7 +67,7 @@ function loadAll() { pull(['dash', 'bk', 'stokO', 'stokB', 'docs'], true); } // 
 // Setiap sumber: aksi server, parameter, dan cara menampilkannya. Urutan kunci = urutan penerapan (master dulu).
 const SRC = {
   boot:  { a: 'getBootstrap', d: () => ({ cab: S.cab }), ok: d => ingestMaster(d) },
-  dash:  { a: 'getDashboard', d: () => ({ cab: S.cab }), ok: d => renderDash(d) },
+  dash:  { a: 'getDashboard', d: () => ({ cab: S.cab }), ok: d => { S.dashAda = true; renderDash(d); } },
   bk:    { a: 'getBookings', d: () => ({ cab: S.cab, status: '' }), ok: d => { S.bk = d; renderB(); renderP(); } },
   stokO: { a: 'getStok', d: () => ({ cab: S.cab, tipe: 'obat' }), ok: d => { S.stok.obat = d; renderStok('obat'); } },
   stokB: { a: 'getStok', d: () => ({ cab: S.cab, tipe: 'bhp' }), ok: d => { S.stok.bhp = d; renderStok('bhp'); } },
@@ -607,7 +589,7 @@ function kirimWAP() { // daftar pasien selesai sesuai filter yang tampil
   window.open('https://wa.me/?text=' + encodeURIComponent(['*Data Pasien Selesai — ' + per + '*', ''].concat(r.map((b, i) => (i + 1) + '. ' + tgl_(b.TanggalProses) + ' - ' + b.NamaAnak + ' - ' + b.NamaPaket + ' - ' + (b.Dokter || '-'))).join('\n')), '_blank');
 }
 
-// ===== Pulihkan sesi login (±6 jam): layar loading dulu, lalu langsung masuk aplikasi; jika tidak ada sesi, tampil halaman login =====
+// ===== Pulihkan sesi login (±6 jam): langsung masuk aplikasi (kerangka bila data belum ada); jika tidak ada sesi, tampil halaman login =====
 (function () {
   const x = ls('kp_sess');
   if (!x || !x.token || x.exp < Date.now()) { try { localStorage.removeItem('kp_sess'); } catch (e) {} return; }
@@ -615,7 +597,7 @@ function kirimWAP() { // daftar pasien selesai sesuai filter yang tampil
   $('who').textContent = x.nama + ' · ' + x.role; setWelcome(x.nama, x.role);
   const rc = rcMuat(x); // ada data F5 tersimpan: tampilkan langsung, lalu segarkan dari server di latar
   if (rc) { try { ingest(rc.res); S.restoring = true; S.t = {}; } catch (e) { console.error(e); } }
-  showLoad('Memulihkan sesi ' + x.nama + '...'); prefetchAll(); enterApp(1200, !!(rc && S.master));
+  prefetchAll(); enterApp();
 })();
 
 // ===== Pemanasan server: saat halaman login tampil & saat tab kembali aktif setelah lama di latar belakang =====
