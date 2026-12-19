@@ -278,22 +278,27 @@ let waBtn = b => { const l = waLink(b.NoHP);
 const moreBtn = id => '<button class="ic btn-ghost" style="color:var(--ink)" onclick="mAksi(\'' + id + '\')" aria-label="Aksi lainnya" title="Aksi lainnya"><i class="bi bi-three-dots-vertical"></i></button>';
 const aksiBtn = (ic, label, fn, cls) => '<button class="' + (cls || 'btn-ghost') + '" style="width:100%;justify-content:flex-start;margin-top:8px;' + (cls ? '' : 'color:var(--ink)') + '" onclick="' + fn + '"><i class="bi ' + ic + '"></i> ' + label + '</button>';
 function mAksi(id) {
-  const b = S.bk.filter(x => x.ID === id)[0]; if (!b) return; const wait = b.Status === 'Belum Diproses';
-  openM('<h3>' + esc(b.NamaAnak) + ' <small style="color:var(--mute);font-weight:500">' + esc(b.ID) + '</small></h3>' + aksiBtn('bi-file-earmark-pdf', 'Dokumen (PDF &amp; tanda tangan)', "mDok('" + id + "')") +
+  const b = S.bk.filter(x => x.ID === id)[0]; if (!b) return; const wait = b.Status === 'Belum Diproses', sel = b.Status === 'Selesai', obat = sel && window.mObatK ? aksiBtn('bi-capsule', 'Obat saat kontrol', "closeM();mObatK('" + id + "')") : '';
+  if (sel && !isOwner()) { // Petugas/Dokter pada pasien selesai: hanya pencatatan obat kontrol (ubah/hapus data tetap Owner)
+    openM('<h3>' + esc(b.NamaAnak) + ' <small style="color:var(--mute);font-weight:500">' + esc(b.ID) + '</small></h3>' + obat + '<div style="text-align:right;margin-top:12px"><button class="btn-sm btn-ghost" style="color:var(--ink)" onclick="closeM()"><i class="bi bi-x-lg"></i> Tutup</button></div>'); return;
+  }
+  openM('<h3>' + esc(b.NamaAnak) + ' <small style="color:var(--mute);font-weight:500">' + esc(b.ID) + '</small></h3>' + aksiBtn('bi-file-earmark-pdf', 'Dokumen (PDF &amp; tanda tangan)', "mDok('" + id + "')") + obat +
     aksiBtn('bi-pencil-square', 'Ubah data', "mUbah('" + id + "')") + (Number(b.Sisa) > 0 ? aksiBtn('bi-cash-coin', 'Pelunasan (bayar sisa)', "mLunas('" + id + "')") : '') + (wait ? aksiBtn('bi-calendar2-week', 'Ubah jadwal (reschedule)', "mResched('" + id + "')") : '') + (isOwner() ? aksiBtn('bi-trash3', 'Hapus data', "closeM();hapus('" + id + "')", 'btn-red') : '') +
     '<div style="text-align:right;margin-top:12px"><button class="btn-sm btn-ghost" style="color:var(--ink)" onclick="closeM()"><i class="bi bi-x-lg"></i> Tutup</button></div>');
 }
+const tglS = x => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(x || '')); return m ? m[3] + '/' + m[2] + '/' + m[1].slice(2) : String(x || ''); }; // 2026-12-17 -> 17/12/26
+const paketCut = n => '<span class="cut" title="' + esc(n) + '">' + esc(n) + '</span>';
 const hit_ = (b, q) => !q || (b.NamaAnak + ' ' + b.ID).toLowerCase().indexOf(q.toLowerCase()) > -1;
 function renderB() {
   const rows = visB(); tandaiTab_();
-  $('tB').innerHTML = rows.map(b => '<tr><td style="color:var(--navy);font-weight:700">' + esc(b.ID) + '</td><td><b>' + esc(b.NamaAnak) + '</b><span class="sub2">' + esc((b.Usia || '-') + ' · ' + (b.BeratBadan || '-')) + '</span></td><td>' + esc(b.NamaOrtu) + '<span class="sub2">' + esc(b.NoHP || '-') + '</span></td><td>' + (tanpaJ_(b) ? '<span class="badge b-wait">Belum ditentukan</span>' : esc(b.Tanggal)) + '</td><td>' + esc(b.Jam || '') + '</td><td>' + esc(b.NamaPaket) +
+  $('tB').innerHTML = rows.map(b => '<tr><td class="nw" style="color:var(--navy);font-weight:700">' + esc(b.ID) + '</td><td><b>' + esc(b.NamaAnak) + '</b><span class="sub2">' + esc((b.Usia || '-') + ' · ' + (b.BeratBadan || '-')) + '</span></td><td>' + esc(b.NamaOrtu) + '<span class="sub2">' + esc(b.NoHP || '-') + '</span></td><td>' + (tanpaJ_(b) ? '<span class="badge b-wait">Belum ditentukan</span>' : '<span class="nw">' + esc(tglS(b.Tanggal)) + '</span>') + '</td><td class="nw">' + esc(b.Jam || '') + '</td><td>' + paketCut(b.NamaPaket) +
     '</td><td style="white-space:nowrap">' + rp(b.DP) + '<span class="sub2">Sisa ' + rp(b.Sisa) + '</span></td><td><span class="badge b-wait">Belum Diproses</span></td><td><div class="act">' + waBtn(b) + (tanpaJ_(b) ? '<button class="btn-sm btn-ghost" style="color:var(--ink)" onclick="mResched(\'' + b.ID + '\')" title="Tetapkan jadwal"><i class="bi bi-calendar2-check"></i> Jadwal</button>' : '') + '<button class="btn-sm btn-navy" onclick="mProses(\'' + b.ID + '\')"><i class="bi bi-check2-square"></i> Proses</button>' + moreBtn(b.ID) + '</div></td></tr>').join('') || '<tr><td colspan="9" style="color:var(--mute)">Tidak ada data.</td></tr>';
 }
 function renderP() {
   const rows = S.bk.filter(b => b.Status === 'Selesai' && hit_(b, $('qP').value) && inRange(b.TanggalProses, 'fp') && (window.vidOk ? vidOk(b) : true));
   const vb = $('vidLapBtn'); if (vb) vb.classList.toggle('hide', !isOwner());
-  $('tP').innerHTML = rows.map(b => '<tr><td style="color:var(--navy);font-weight:700">' + esc(b.ID) + '</td><td><b>' + esc(b.NamaAnak) + '</b></td><td>' + esc(b.NamaOrtu) + '</td><td>' + esc(b.Dokter) + '</td><td>' + esc(b.Asisten) + '</td><td>' + esc(b.TanggalProses) + '</td><td>' + esc(b.NamaPaket) +
-    '</td><td>' + rp((Number(b.Harga) || 0) - (Number(b.Diskon) || 0)) + '</td><td><span class="badge b-ok">Selesai</span></td><td>' + (window.vidCell ? vidCell(b) : '') + '</td><td><div class="act">' + waBtn(b) + '<button class="btn-sm btn-navy" onclick="mDok(\'' + b.ID + '\')"><i class="bi bi-file-earmark-pdf"></i> Dokumen</button>' + (isOwner() ? moreBtn(b.ID) : '') + '</div></td></tr>').join('') || '<tr><td colspan="11" style="color:var(--mute)">Tidak ada data.</td></tr>';
+  $('tP').innerHTML = rows.map(b => '<tr><td class="nw" style="color:var(--navy);font-weight:700">' + esc(b.ID) + '</td><td><b>' + esc(b.NamaAnak) + '</b></td><td>' + esc(b.NamaOrtu) + '</td><td>' + esc(b.Dokter) + '<span class="sub2">' + esc(b.Asisten) + '</span></td><td class="nw">' + esc(tglS(b.TanggalProses)) + '</td><td>' + paketCut(b.NamaPaket) +
+    '</td><td class="nw">' + rp((Number(b.Harga) || 0) - (Number(b.Diskon) || 0)) + '</td><td><span class="badge b-ok">Selesai</span>' + (window.vidCell ? vidCell(b) : '') + '</td><td><div class="act">' + waBtn(b) + '<button class="btn-sm btn-navy" onclick="mDok(\'' + b.ID + '\')"><i class="bi bi-file-earmark-pdf"></i> Dokumen</button>' + moreBtn(b.ID) + '</div></td></tr>').join('') || '<tr><td colspan="9" style="color:var(--mute)">Tidak ada data.</td></tr>';
 }
 
 // ===== Modal proses / reschedule =====

@@ -32,7 +32,7 @@ const ARGS = {
   saveUser: ['o', 'baru'], hapusUser: ['username'],
   koreksiDP: '*', ajukanKoreksiDP: '*', putusKoreksiDP: '*', batalKoreksiDP: '*', getKoreksiDP: ['cab'],
   tandaiVideo: '*', getVideoBelum: [], kirimLaporanVideo: [], pasangPemicuVideo: [],
-  getSertifikat: ['id'],
+  getSertifikat: ['id'], getSertifikatMassal: ['ids'],
   segarkanCache: [],
   getObatKontrol: '*', obatKontrolCatat: '*', obatKontrolBatal: '*', getObatKeluar: '*'
 };

@@ -9,10 +9,12 @@
   // status: '' (bukan Selesai) | 'lama' | 'ya' | 'belum'
   window.vidState = b => b.Status !== 'Selesai' ? '' : String(b.TanggalProses || '').slice(0, 10) < MULAI ? 'lama' : Number(b.VideoWaktu) ? 'ya' : 'belum';
   window.vidOk = b => { const f = ($('fvP') || {}).value; if (!f) return true; const st = vidState(b); return f === 'belum' ? st === 'belum' : (st === 'ya' || st === 'lama'); };
-  window.vidCell = b => {
+  window.vidCell = b => { // tampil di bawah chip "Selesai"
     const st = vidState(b); if (!st) return '';
-    const lbl = st === 'belum' ? '<span class="badge b-wait">Belum dikirim</span>' : st === 'lama' ? '<span class="badge b-ok" style="opacity:.6">Terkirim (data lama)</span>' : '<span class="badge b-ok">Terkirim</span><div style="font-size:11px;color:var(--mute)">' + esc(b.VideoOleh || '') + ' · ' + esc(tglWaktu(b.VideoWaktu)) + '</div>';
-    return lbl;
+    const w = 'display:block;margin-top:4px;white-space:nowrap;';
+    if (st === 'belum') return '<span class="badge b-wait" style="' + w + 'width:max-content"><i class="bi bi-camera-video"></i> Video belum dikirim</span>';
+    if (st === 'lama') return '<span style="' + w + 'font-size:11px;color:var(--mute)"><i class="bi bi-camera-video"></i> Video terkirim (data lama)</span>';
+    return '<span style="' + w + 'font-size:11px;color:#15803D;font-weight:700"><i class="bi bi-camera-video-fill"></i> Video terkirim</span><span style="display:block;font-size:11px;color:var(--mute);white-space:nowrap">' + esc(b.VideoOleh || '') + ' · ' + esc(tglWaktu(b.VideoWaktu)) + '</span>';
   };
   // ikon video di kolom Aksi (sejajar ikon lain)
   const _wa = waBtn;

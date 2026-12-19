@@ -9,9 +9,7 @@
   const kepala = judul => '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><h3 style="margin:0">' + judul + '</h3>' + TUTUP + '</div>';
   const OK = { id: '', data: null, baris: [], cat: '' };
 
-  // ---- ikon kapsul di tiap pasien Selesai (sama seperti ikon konsultasi)
-  const _wa = waBtn;
-  waBtn = function (b) { return _wa(b) + (b.Status === 'Selesai' ? '<button class="ic btn-ghost" style="color:var(--ink)" onclick="mObatK(\'' + esc(b.ID) + '\')" aria-label="Obat kontrol" title="Obat kontrol"><i class="bi bi-capsule"></i></button>' : ''); };
+  // Pintu masuk: menu "⋯" pada baris pasien Selesai (mAksi di app.js)
 
   window.mObatK = function (id) {
     OK.id = String(id); OK.data = null; OK.baris = []; OK.cat = '';

@@ -61,7 +61,7 @@ label i{color:var(--teal);margin-right:4px}
 #app{display:flex;min-height:100vh}
 .side{width:260px;background:var(--card);border-right:1px solid var(--line);padding:16px 16px calc(16px + env(safe-area-inset-bottom));position:fixed;top:0;bottom:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:4px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .side>*{flex-shrink:0}.side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
-.main{margin-left:260px;flex:1;padding:22px;max-width:1200px}
+.main{margin-left:260px;flex:1;min-width:0;padding:22px;max-width:1200px}
 .brand{font-weight:800;font-size:18px;margin-bottom:8px}.brand small{display:block;color:var(--mute);font-weight:500;font-size:11px}
 .nav{background:transparent;color:var(--ink);justify-content:flex-start;width:100%;min-height:40px}.nav:hover{background:var(--cyl);box-shadow:none}
 .nav.active{background:var(--teal);color:#fff}
@@ -157,3 +157,8 @@ label i{color:var(--teal);margin-right:4px}
  .hf-det{grid-template-columns:1fr 1fr}.hf-act input{max-width:none;flex:1 1 100%}}
 
 .sub2{display:block;color:var(--mute);font-size:12px;font-weight:400;line-height:1.3}
+
+/* tabel Booking & Pasien Selesai: baris ringkas, kolom Aksi menempel di kanan */
+.nw{white-space:nowrap}.cut{display:block;max-width:108px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.stk th:last-child,table.stk td:last-child{position:sticky;right:0;background:var(--card);box-shadow:-8px 0 8px -8px rgba(15,23,42,.22);z-index:1}
+table.stk th,table.stk td{padding:10px 6px}table.stk .act{gap:4px}table.stk .act .ic{width:32px;min-height:32px;border-radius:9px}table.stk .act .btn-sm{padding:0 10px}
